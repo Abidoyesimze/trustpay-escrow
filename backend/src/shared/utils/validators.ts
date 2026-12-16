@@ -116,8 +116,17 @@ export const counterOfferMilestoneSchema = z.object({
 
 export const counterOfferSchema = z.object({
   action: z.enum(['counter', 'accept', 'decline']),
-  milestones: z.array(counterOfferMilestoneSchema).min(1).max(60).optional(),
+  milestones: z
+    .array(counterOfferMilestoneSchema)
+    .min(1)
+    .max(60)
+    .refine(
+      (terms) => new Set(terms.map((t) => t.milestone_index)).size === terms.length,
+      { message: 'Counter-offer milestone_index values must be unique' }
+    )
+    .optional(),
   note: z.string().max(2000).optional(),
+  /** @deprecated Ignored by the server: the actor is always the authenticated wallet (#345). */
   actor_address: z.string().optional(),
 });
 
